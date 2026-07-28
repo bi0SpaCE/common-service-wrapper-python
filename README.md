@@ -1,2 +1,160 @@
-# service-wrapper-python
-Wrapper for async services to be connected to bi0SpaCE
+# Async Operation Service Wrapper
+
+This project provides a plug-and-play asynchronous REST API wrapper for your backend, designed to integrate with FA³ST-service (FraunhoferIOSB's AAS framework).
+
+Service Wrapper deployers (e.g., SCES owner) should supply FhG with (per-pilot) input and output data structures.
+
+If possible, an OAuth provider can be plugged into the system with little™ effort.
+
+## How It Fits Together
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        fa3st-service (Port 8080)                │
+│                                                                 │
+│  1. Receives requests for service calls (e.g., SCES)            │
+│  2. Forwards to service-wrapper: POST /api/v1/invoke            │
+│  3. Polls service-wrapper /operation-status                     │
+│  4. Translates (SCES) result back to AAS data                   │
+└─────────────────────────────────────────────────────────────────┘
+                                    │
+                    HTTP POST (with security)
+                                    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     service-wrapper (Port 8000)                 │
+│                                                                 │
+│  1. Authenticates JWT token                                     │
+│  2. Creates operation record with unique handleId               │
+│  3. Executes operation in thread pool (configurable size)       │
+│  4. Reports progress via messages                               │
+│  5. Returns 202 with Location: /operation-status/{handleId}     │
+└─────────────────────────────────────────────────────────────────┘
+                                    │
+                            Async execution
+                                    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   Your Operation Logic                          │
+│                                                                 │
+│  - Implemented in src/operation_logic.py                        │
+│  - Receives input arguments from FA³ST Service as py-dictionary │
+│  - Uses reporter for progress updates                           │
+│  - Return dict or list of dicts                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**The Integration Flow:**
+
+1. **DPP Creator** sends operation request to FA³ST service (port 8080)
+2. **FA³ST Service** uses the configured HTTP asset connection to call `service-wrapper:8000`
+3. **service-wrapper** authenticates provided JWT token (configured in `fa3st-service.json`)
+4. **service-wrapper** executes your custom logic in `operation_logic.py`
+5. **service-wrapper** stores operation status and progress messages -> manages
+6. **FA³ST Service** polls the status and result from service-wrapper
+7. **FA³ST Service** formats the response according to AAS API specification
+
+## Quick Start
+
+```bash
+docker-compose up -d --build
+```
+
+## Customizing Operations
+
+Modify `src/operation_logic.py:execute_operation()` to implement your logic:
+
+```python
+def execute_operation(input_arguments: dict, reporter: ProgressReporter) -> dict | list[dict]:
+    reporter.progress_status("Starting...")
+    reporter.progress_percentage(0.5)
+    # Your computation here
+    return { "myKey": "myValue", ... }
+```
+
+## Configuration Files
+
+### service-wrapper.json
+JWT settings, max workers, timeout, and user credentials:
+```json
+{
+  "JWT_SECRET_KEY": "CHANGE-ME-use-a-long-random-secret",
+  "JWT_ALGORITHM": "HS256",
+  "JWT_EXPIRY_MIN": 999999999,
+  "API_PREFIX": "/api/v1",
+  "MAX_WORKERS": 4,
+  "QUEUE_TIMEOUT_SEC": 500,
+  "USERS": {
+    "admin": "secret123"
+  }
+}
+```
+
+### aas.json
+Defines AAS submodels and their operations (not relevant for service-wrapper deployers):
+- Operation ID: `urn:aas:id:example:submodel:1`
+- Operation name: `add_http`
+- Input variables: `in1`, `in2` (both `xs:double`)
+- Output variables: `result` (`xs:double`)
+
+### fa3st-service.json
+Configures how FA³ST service connects to service-wrapper (not relevant for service-wrapper deployers):
+- **Asset Connection**: `http://service-wrapper:8000`
+- **Authentication**: Bearer token (pre-configured in the file)
+- **Operation Mapping**: Maps AAS operation to service-wrapper `/api/v1/invoke`
+- **Template**: Converts AAS arguments to JSON: `{"in1": ${in1}, "in2": ${in2}}`
+- **Result Extraction**: `$.outputArguments[0].result`
+
+## Full End-to-End Test Flow
+
+### Option 1: Test via FA³ST Service (Recommended)
+
+The complete flow can be tested by calling FA³ST service directly. FA³ST service orchestrates the entire operation by calling the service-wrapper transparently.
+
+```bash
+# Start async operation via FA³ST
+curl -v \
+  --url 'http://localhost:8080/api/v3.1/submodels/dXJuOmFhczppZDpleGFtcGxlOnN1Ym1vZGVsOjE=/submodel-elements/add_http/invoke-async/$value' \
+  --header 'content-type: application/json' \
+  --data '{
+  "inputArguments": {
+    "in1": 41,
+    "in2": 1
+  },
+  "inoutputArguments": {}
+}'
+
+# The operationStatusId is supplied in the response header of the previous request. An example curl return block:
+#     * Host localhost:8080 was resolved.
+#     ...
+#     < HTTP/1.1 202 Accepted
+#     < Vary: Origin
+#     < Location: ../operation-status/MmMzYWE5NDktM2Y3Mi00ODJiLTkzNmYtNmY2YmJkYmQyOGU3 <-- THIS IS THE STATUS ID
+#     ...
+
+curl --request GET \
+  --url 'http://localhost:8080/api/v3.1/submodels/dXJuOmFhczppZDpleGFtcGxlOnN1Ym1vZGVsOjE=/submodel-elements/add_http/operation-status/{{STATUS_ID}}'
+```
+
+### Option 2: Test via Service Wrapper Directly (Debugging)
+
+You can also test the service-wrapper API directly for development/debugging purposes:
+
+```bash
+# Get token
+TOKEN=$(curl -s http://localhost:8000/api/v1/token \
+  -H 'content-type: application/json' \
+  -d '{"username":"admin","password":"secret123"}' | jq -r .access_token)
+
+# Invoke operation
+HANDLE=$(curl -s http://localhost:8000/api/v1/invoke \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"in1": 5, "in2": 3}' | jq -r .handleId)
+
+# Poll status
+curl -s http://localhost:8000/api/v1/operation-status/$HANDLE \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get result (when operation completes)
+curl -s http://localhost:8000/api/v1/operation-result/$HANDLE \
+  -H "Authorization: Bearer $TOKEN"
+```

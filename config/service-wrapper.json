@@ -1,0 +1,11 @@
+{
+  "JWT_SECRET_KEY": "CHANGE-ME-use-a-long-random-secret",
+  "JWT_ALGORITHM": "HS256",
+  "JWT_EXPIRY_MIN": 999999999,
+  "API_PREFIX": "/api/v1",
+  "MAX_WORKERS": 4,
+  "QUEUE_TIMEOUT_SEC": 500,
+  "USERS": {
+    "admin": "secret123"
+  }
+}

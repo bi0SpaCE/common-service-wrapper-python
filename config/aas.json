@@ -1,0 +1,49 @@
+{
+    "submodels": [
+        {
+            "id": "urn:aas:id:example:submodel:1",
+            "submodelElements": [
+                {
+                    "idShort": "add_http",
+                    "description": [
+                        {
+                            "language": "de",
+                            "text": "Addiert zwei Zahlen zu aktuellem Wert"
+                        },
+                        {
+                            "language": "en-us",
+                            "text": "Adds two numbers to current value"
+                        }
+                    ],
+                    "modelType": "Operation",
+                    "inoutputVariables": [],
+                    "inputVariables": [
+                        {
+                            "value": {
+                                "modelType": "Property",
+                                "valueType": "xs:double",
+                                "idShort": "in1"
+                            }
+                        },
+                        {
+                            "value": {
+                                "modelType": "Property",
+                                "valueType": "xs:double",
+                                "idShort": "in2"
+                            }
+                        }
+                    ],
+                    "outputVariables": [
+                        {
+                            "value": {
+                                "modelType": "Property",
+                                "valueType": "xs:double",
+                                "idShort": "result"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
