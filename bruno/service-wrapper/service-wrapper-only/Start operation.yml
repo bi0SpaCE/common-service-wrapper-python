@@ -1,0 +1,35 @@
+info:
+  name: Start operation
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{service-wrapper}}/invoke"
+  body:
+    type: json
+    data: |-
+      {
+        "in1": 41,
+        "in2": 1
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+runtime:
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.handleId
+        method: jsonq
+      variable:
+        name: handle
+        scope: runtime
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,6 +1,6 @@
 # Async Operation Service Wrapper
 
-This project provides a plug-and-play asynchronous REST API wrapper for your backend, designed to integrate with FA³ST-service (FraunhoferIOSB's AAS framework).
+This project provides a plug-and-play asynchronous REST API wrapper for your backend, designed to integrate with FA³ST-service (FhG's AAS framework).
 
 Service Wrapper deployers (e.g., SCES owner) should supply FhG with (per-pilot) input and output data structures.
 
@@ -10,43 +10,53 @@ If possible, an OAuth provider can be plugged into the system with little™ eff
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        fa3st-service (Port 8080)                │
+│                        FA³ST-service (Port 8080)                │
 │                                                                 │
+│  0. Runs on pilot servers                                       │
 │  1. Receives requests for service calls (e.g., SCES)            │
 │  2. Forwards to service-wrapper: POST /api/v1/invoke            │
 │  3. Polls service-wrapper /operation-status                     │
 │  4. Translates (SCES) result back to AAS data                   │
 └─────────────────────────────────────────────────────────────────┘
                                     │
-                    HTTP POST (with security)
+                        HTTPS (with security)
                                     ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                     service-wrapper (Port 8000)                 │
+│                           service-wrapper                       │
 │                                                                 │
-│  1. Authenticates JWT token                                     │
-│  2. Creates operation record with unique handleId               │
+│  0. Runs remotely (e.g,. DTU servers)                           │
+│  1. Authenticates request from digital twin (DT)                │
+│  2. Receives request parameters from DT                         │
 │  3. Executes operation in thread pool (configurable size)       │
+|  4. Calls your operation logic                                  |
 │  4. Reports progress via messages                               │
-│  5. Returns 202 with Location: /operation-status/{handleId}     │
+│  5. Provides status updates and operation result to DT          │
 └─────────────────────────────────────────────────────────────────┘
                                     │
-                            Async execution
                                     ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                   Your Operation Logic                          │
+│                          Your Operation Logic                   │
 │                                                                 │
-│  - Implemented in src/operation_logic.py                        │
-│  - Receives input arguments from FA³ST Service as py-dictionary │
+│  - **Implemented in src/operation_logic.py**                    │
+│  - Receives input arguments from DT as python dictionary        │
 │  - Uses reporter for progress updates                           │
-│  - Return dict or list of dicts                                 │
+│  - Return dict or list of dicts as result                       │
+|  - Important: input and result structure must be pre-defined    |
+└─────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                          Your actual program                    │
+│                                                                 │
+│  - Gets called with the use of src/operation_logic.py           │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 **The Integration Flow:**
 
-1. **DPP Creator** sends operation request to FA³ST service (port 8080)
+1. **DPP Creator** sends operation request to FA³ST service
 2. **FA³ST Service** uses the configured HTTP asset connection to call `service-wrapper:8000`
-3. **service-wrapper** authenticates provided JWT token (configured in `fa3st-service.json`)
+3. **service-wrapper** authenticates provided token (configured in `fa3st-service.json`)
 4. **service-wrapper** executes your custom logic in `operation_logic.py`
 5. **service-wrapper** stores operation status and progress messages -> manages
 6. **FA³ST Service** polls the status and result from service-wrapper
@@ -54,8 +64,14 @@ If possible, an OAuth provider can be plugged into the system with little™ eff
 
 ## Quick Start
 
+Start FA³ST Service (Digital Twin) and Service Wrapper:
 ```bash
 docker-compose up -d --build
+```
+
+Start only Service Wrapper:
+```bash
+docker-compose up service-wrapper -d --build
 ```
 
 ## Customizing Operations

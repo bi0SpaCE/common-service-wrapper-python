@@ -1,0 +1,7 @@
+info:
+  name: service-wrapper-only
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit

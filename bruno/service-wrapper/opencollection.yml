@@ -1,0 +1,30 @@
+opencollection: 1.0.0
+
+info:
+  name: Service-Wrapper
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  variables:
+    - name: service-wrapper
+      value: http://localhost:8000/api/v1
+      description: service wrapper URL
+    - name: fa3st
+      value: http://localhost:8080/api/v3.1
+      description: FA³ST URL
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

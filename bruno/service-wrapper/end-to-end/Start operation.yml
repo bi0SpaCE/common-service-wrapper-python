@@ -1,0 +1,49 @@
+info:
+  name: Start operation
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/api/v3.1/submodels/dXJuOmFhczppZDpleGFtcGxlOnN1Ym1vZGVsOjE/submodel-elements/add_http/invoke-async
+  body:
+    type: json
+    data: |-
+      {
+        "inputArguments": [
+          {
+            "value": {
+              "modelType": "Property",
+              "valueType": "xs:double",
+              "idShort": "in1",
+              "value": 41.0
+            }
+          },
+          {
+            "value": {
+              "modelType": "Property",
+              "valueType": "xs:double",
+              "idShort": "in2",
+              "value": 1.0
+            }
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.headers.location
+        method: jsonq
+      variable:
+        name: loc
+        scope: runtime
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
