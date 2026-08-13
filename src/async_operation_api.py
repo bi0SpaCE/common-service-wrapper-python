@@ -90,7 +90,11 @@ async def invoke(
 ) -> Response:
     try:
         body: dict = await request.json()
-    except Exception:
+    except Exception as e:
+        print("URL", request.url)
+        print(dict(request.headers))
+        print("Exception:", e, flush=True)
+        print("type(e):", type(e), flush=True)
         raise HTTPException(status_code=400, detail="Body must be valid JSON")
 
     handle_id = str(uuid.uuid4())

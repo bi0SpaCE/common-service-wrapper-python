@@ -148,7 +148,7 @@ TOKEN=$(curl -s http://localhost:8000/api/v1/token \
 HANDLE=$(curl -s http://localhost:8000/api/v1/invoke \
   -H "Authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"in1": 5, "in2": 3}' | jq -r .handleId)
+  -d '{"in1": 41, "in2": 1}' | jq -r .handleId)
 
 # Poll status
 curl -s http://localhost:8000/api/v1/operation-status/$HANDLE \

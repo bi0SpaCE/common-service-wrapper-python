@@ -1,5 +1,6 @@
 services:
   fa3st-service:
+    container_name: fa3st-service
     image: fraunhoferiosb/faaast-service:1.4.0-SNAPSHOT
     volumes:
       - ./config/fa3st-service.json:/app/config.json
@@ -12,10 +13,11 @@ services:
       - faaast_loglevel_faaast=INFO
       - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5555
   service-wrapper:
+    container_name: service-wrapper
     build: .
     ports:
       - "8000:8000"
     restart: unless-stopped
-    command: python -m src
+    # command: python -m src
     volumes:
       - ./config/service-wrapper.json:/app/config.json

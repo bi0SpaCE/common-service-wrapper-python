@@ -7,7 +7,7 @@ from src.model.common import ProgressReporter
 def execute_operation(
     input_arguments: dict, reporter: ProgressReporter
 ) -> dict | list[dict]:
-    reporter.progress_status(f"Operation started with arguments: {dict}")
+    reporter.progress_status(f"Operation started with arguments: {input_arguments}")
     reporter.progress_percentage(0.123)
     time.sleep(9)
     reporter.progress_percentage(0.42)

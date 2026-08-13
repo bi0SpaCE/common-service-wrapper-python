@@ -17,6 +17,7 @@
         {
             "@class": "de.fraunhofer.iosb.ilt.faaast.service.assetconnection.http.HttpAssetConnection",
             "baseUrl": "http://service-wrapper:8000",
+            "httpVersion": "HTTP_1_1",
             "headers": {
                 "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc4NDYzNzExNiwiZXhwIjo2MTc4NDYzNzA1Nn0.PXxqWGEkKsYN4plDHuczWXcywLJu8N7L0T-J_ETfY04"
             },
