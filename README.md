@@ -135,9 +135,49 @@ Configures how FA³ST service connects to service-wrapper (not relevant for serv
 
 ## Full End-to-End Test Flow
 
-### Option 1: Test via FA³ST Service (Recommended)
+It is recommended to install bruno (https://www.usebruno.com) and load the collection located in the `bruno` directory.
+
+### Option 1: Test via Service Wrapper Directly
+
+In the bruno collection, use the `service-wrapper-only` folder.
+
+After updating the `operation_logic.py` file, you can change the input parameters in the `Start operation` request.
+
+#### Bash
+
+Testing is also possible using the command line:
+
+
+```bash
+# Get token
+TOKEN=$(curl -s http://localhost:8000/api/v1/token \
+  -H 'content-type: application/json' \
+  -d '{"username":"admin","password":"secret123"}' | jq -r .access_token)
+
+# Invoke operation
+HANDLE=$(curl -s http://localhost:8000/api/v1/invoke \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"in1": 41, "in2": 1}' | jq -r .handleId)
+
+# Poll status
+curl -s http://localhost:8000/api/v1/operation-status/$HANDLE \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get result (when operation completes)
+curl -s http://localhost:8000/api/v1/operation-result/$HANDLE \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### Option 2: Test via Digital Twin (FA³ST Service)
 
 The complete flow can be tested by calling FA³ST service directly. FA³ST service orchestrates the entire operation by calling the service-wrapper transparently.
+
+In the bruno collection, use the `end-to-end` folder.
+
+After updating the `operation_logic.py` file, you need to change `aas.json`, `fa3st-service.json` and the `Start operation` request accordingly, or use the option above for testing.
+
+#### Bash
 
 ```bash
 # Start async operation via FA³ST
@@ -162,29 +202,4 @@ curl -v \
 
 curl --request GET \
   --url 'http://localhost:8080/api/v3.1/submodels/dXJuOmFhczppZDpleGFtcGxlOnN1Ym1vZGVsOjE=/submodel-elements/add_http/operation-status/{{STATUS_ID}}'
-```
-
-### Option 2: Test via Service Wrapper Directly (Debugging)
-
-You can also test the service-wrapper API directly for development/debugging purposes:
-
-```bash
-# Get token
-TOKEN=$(curl -s http://localhost:8000/api/v1/token \
-  -H 'content-type: application/json' \
-  -d '{"username":"admin","password":"secret123"}' | jq -r .access_token)
-
-# Invoke operation
-HANDLE=$(curl -s http://localhost:8000/api/v1/invoke \
-  -H "Authorization: Bearer $TOKEN" \
-  -H 'content-type: application/json' \
-  -d '{"in1": 41, "in2": 1}' | jq -r .handleId)
-
-# Poll status
-curl -s http://localhost:8000/api/v1/operation-status/$HANDLE \
-  -H "Authorization: Bearer $TOKEN"
-
-# Get result (when operation completes)
-curl -s http://localhost:8000/api/v1/operation-result/$HANDLE \
-  -H "Authorization: Bearer $TOKEN"
 ```
