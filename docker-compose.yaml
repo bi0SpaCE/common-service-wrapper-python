@@ -18,6 +18,5 @@ services:
     ports:
       - "8000:8000"
     restart: unless-stopped
-    # command: python -m src
     volumes:
-      - ./config/service-wrapper.json:/app/config.json
+      - ./config/service-wrapper.json:/app/config/service-wrapper.json

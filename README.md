@@ -19,7 +19,7 @@ If possible, an OAuth provider can be plugged into the system with little™ eff
 │  4. Translates (SCES) result back to AAS data                   │
 └─────────────────────────────────────────────────────────────────┘
                                     │
-                        HTTPS (with security)
+                          HTTPS (authenticated)
                                     ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                           service-wrapper                       │
@@ -64,6 +64,17 @@ If possible, an OAuth provider can be plugged into the system with little™ eff
 
 ## Quick Start
 
+### Without Docker
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip3 install -r requirements.txt
+python3 -m src
+```
+
+### With Docker
+
 Start FA³ST Service (Digital Twin) and Service Wrapper:
 ```bash
 docker-compose up -d --build
@@ -92,17 +103,20 @@ def execute_operation(input_arguments: dict, reporter: ProgressReporter) -> dict
 JWT settings, max workers, timeout, and user credentials:
 ```json
 {
-  "JWT_SECRET_KEY": "CHANGE-ME-use-a-long-random-secret",
-  "JWT_ALGORITHM": "HS256",
-  "JWT_EXPIRY_MIN": 999999999,
   "API_PREFIX": "/api/v1",
-  "MAX_WORKERS": 4,
-  "QUEUE_TIMEOUT_SEC": 500,
+  "PORT": 8000,
+  "MAX_WORKERS": 1,
+  "QUEUE_TIMEOUT_SEC": 5000,
+  "JWT_SECRET_KEY": "secret123",
+  "JWT_ALGORITHM": "HS256",
+  "JWT_EXPIRY_MIN": 9999,
   "USERS": {
     "admin": "secret123"
   }
 }
 ```
+
+All of the settings are optional and default to the values shown above
 
 ### aas.json
 Defines AAS submodels and their operations (not relevant for service-wrapper deployers):
