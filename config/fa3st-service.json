@@ -19,7 +19,7 @@
             "baseUrl": "http://service-wrapper:8000",
             "httpVersion": "HTTP_1_1",
             "headers": {
-                "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc4NjY5MDg5NywiZXhwIjoxNzg3MjkwODM3fQ.1t336lDEB-nm2Fq60HReI8lB_jOxMpXRmD5lNg6hdsc"
+                "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc4NjY5MDg5NywiZXhwIjoxODg3MjkwODM4fQ.KvyZdwLZ5yKa6DarbTO9PaCRSNHJqye5RFmlbMeQ_uM"
             },
             "operationProviders": {
                 "(Submodel)urn:aas:id:example:submodel:1, (Operation)add_http": {

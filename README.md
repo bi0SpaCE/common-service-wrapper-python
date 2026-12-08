@@ -64,6 +64,8 @@ If possible, an OAuth provider can be plugged into the system with little™ eff
 
 ## Quick Start
 
+Requirements: `Python >= 3.10`
+
 ### Without Docker
 
 ```bash

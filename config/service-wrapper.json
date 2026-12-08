@@ -1,6 +1,6 @@
 {
   "PORT": 8000,
-  "API_PREIX": "/api/v1",
+  "API_PREFIX": "/api/v1",
   "MAX_WORKERS": 1,
   "QUEUE_TIMEOUT_SEC": 500,
   "USERS": {
